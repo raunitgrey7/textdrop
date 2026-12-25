@@ -1,0 +1,25 @@
+name: test
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: Run the checks against this deployed address instead of a local build
+        required: false
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BASE_URL: ${{ inputs.base_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - if: ${{ !env.BASE_URL }}
+        run: npm ci && npm run typecheck && npm run build
+      - run: npm test
