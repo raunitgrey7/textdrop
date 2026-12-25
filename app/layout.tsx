@@ -13,7 +13,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <header>
           {/* Plain links on purpose: Next's <Link> may load a page in advance, and a paste counts its views. */}
-          <a className="brand" href="/">Textdrop</a>
+          <a className="brand" href="/">
+            Textdrop
+          </a>
         </header>
         <main>{children}</main>
       </body>

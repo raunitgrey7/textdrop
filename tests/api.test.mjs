@@ -21,7 +21,11 @@ before(async () => {
   if (base) return;
   const port = await freePort();
   const env = { ...process.env, TEST_MODE: '1', LOCAL_DB: 'memory://', DATABASE_URL: '' };
-  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port)], { env, stdio: ['ignore', 'pipe', 'inherit'] });
+  server = spawn(
+    process.execPath,
+    ['node_modules/next/dist/bin/next', 'start', '-p', String(port)],
+    { env, stdio: ['ignore', 'pipe', 'inherit'] },
+  );
   base = await new Promise((resolve, reject) => {
     let printed = '';
     server.stdout.on('data', (part) => {
@@ -107,13 +111,23 @@ describe('creating', () => {
 
 describe('reading', () => {
   test('returns exactly the same text, also when it looks odd', async () => {
-    const content = '  first line\r\n\tsecond "line" \\ </pre><script>alert(1)</script> ünï 日本 👩‍🚀 $1 ${x} %00 \u2028 \n\n';
+    const content =
+      '  first line\r\n\tsecond "line" \\ </pre><script>alert(1)</script> ünï 日本 👩‍🚀 $1 ${x} %00 \u2028 \n\n';
     const { id } = await create({ content });
-    assert.deepEqual(await read(id), { status: 200, body: { content, remaining_views: null, expires_at: null } });
+    assert.deepEqual(await read(id), {
+      status: 200,
+      body: { content, remaining_views: null, expires_at: null },
+    });
   });
 
   test('unknown ids are not found', async () => {
-    for (const id of ['doesnotexist', 'x', "' OR 1=1 --".replaceAll(' ', '%20'), 'a%2Fb', 'a'.repeat(500)]) {
+    for (const id of [
+      'doesnotexist',
+      'x',
+      "' OR 1=1 --".replaceAll(' ', '%20'),
+      'a%2Fb',
+      'a'.repeat(500),
+    ]) {
       const { status, body } = await read(id);
       assert.equal(status, 404, id);
       assert.equal(typeof body.error, 'string');
@@ -138,7 +152,9 @@ describe('view limit', () => {
   test('30 requests at the same moment get exactly the 5 allowed views', async () => {
     const { id } = await create({ content: 'busy', max_views: 5 });
     const answers = await Promise.all(Array.from({ length: 30 }, () => read(id)));
-    const left = answers.filter((answer) => answer.status === 200).map((answer) => answer.body.remaining_views);
+    const left = answers
+      .filter((answer) => answer.status === 200)
+      .map((answer) => answer.body.remaining_views);
     assert.deepEqual(left.sort(), [0, 1, 2, 3, 4]);
     assert.equal(answers.filter((answer) => answer.status === 404).length, 25);
   });
@@ -164,7 +180,8 @@ describe('expiry', () => {
 
   test('a senseless time header is ignored', async () => {
     const { id } = await create({ content: 'x', ttl_seconds: 60 });
-    for (const time of ['tomorrow', '-1', '1e99', '9'.repeat(40)]) assert.equal((await read(id, at(time))).status, 200, time);
+    for (const time of ['tomorrow', '-1', '1e99', '9'.repeat(40)])
+      assert.equal((await read(id, at(time))).status, 200, time);
   });
 
   test('with both limits the first one that is reached counts', async () => {
@@ -189,7 +206,9 @@ describe('the page', () => {
   });
 
   test('shows HTML as text and never runs it', async () => {
-    const { id } = await create({ content: '<script>alert(1)</script><img src=x onerror=alert(1)>' });
+    const { id } = await create({
+      content: '<script>alert(1)</script><img src=x onerror=alert(1)>',
+    });
     const { html } = await open(id);
     assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
     assert.ok(!html.includes('<script>alert(1)'));

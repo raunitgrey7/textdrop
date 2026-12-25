@@ -4,4 +4,10 @@ import { problem } from '@/lib/http';
 async function notFound() {
   return problem(404, 'There is nothing at this address.');
 }
-export { notFound as GET, notFound as POST, notFound as PUT, notFound as PATCH, notFound as DELETE };
+export {
+  notFound as GET,
+  notFound as POST,
+  notFound as PUT,
+  notFound as PATCH,
+  notFound as DELETE,
+};

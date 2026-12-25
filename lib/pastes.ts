@@ -17,13 +17,13 @@ const TABLE = `
   )`;
 const TABLE_IS_MISSING = '42P01';
 
-/** The first request on an empty database creates the table, so a deployment needs no extra step. */
+/** The first request on an empty database creates the table. A deployment needs no extra step. */
 async function run<Row>(sql: string, params: unknown[]): Promise<Row[]> {
   try {
     return await query<Row>(sql, params);
   } catch (error) {
     if ((error as { code?: string }).code !== TABLE_IS_MISSING) throw error;
-    // Two first requests can collide here. That is fine: if the table is still missing, the next line fails.
+    // Two first requests can collide here. That is fine: if there is still no table, the next line fails.
     await query(TABLE).catch(() => undefined);
     return query<Row>(sql, params);
   }
@@ -42,6 +42,8 @@ export async function createPaste(paste: NewPaste, now: Date): Promise<string> {
   return id;
 }
 
+type ViewedRow = { content: string; expires_at: Date | null; remaining_views: number | null };
+
 /**
  * Counts one view and returns the paste, or null when it is not available.
  *
@@ -50,7 +52,7 @@ export async function createPaste(paste: NewPaste, now: Date): Promise<string> {
  */
 export async function viewPaste(id: string, now: Date): Promise<Paste | null> {
   if (!/^[\w-]{12}$/.test(id)) return null;
-  const [row] = await run<{ content: string; expires_at: Date | null; remaining_views: number | null }>(
+  const [row] = await run<ViewedRow>(
     `UPDATE pastes
         SET views = views + 1
       WHERE id = $1
@@ -59,5 +61,7 @@ export async function viewPaste(id: string, now: Date): Promise<Paste | null> {
   RETURNING content, expires_at, (max_views - views)::float8 AS remaining_views`,
     [id, now.toISOString()],
   );
-  return row ? { content: row.content, expiresAt: row.expires_at, remainingViews: row.remaining_views } : null;
+  return row
+    ? { content: row.content, expiresAt: row.expires_at, remainingViews: row.remaining_views }
+    : null;
 }

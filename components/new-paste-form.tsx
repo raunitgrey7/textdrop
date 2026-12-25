@@ -57,12 +57,25 @@ export function NewPasteForm() {
       <section className="card" aria-live="polite">
         <h2>Your link is ready</h2>
         <div className="copy-row">
-          <input aria-label="Link to your text" readOnly value={link} onFocus={(event) => event.currentTarget.select()} />
-          <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+          <input
+            aria-label="Link to your text"
+            readOnly
+            value={link}
+            onFocus={(event) => event.currentTarget.select()}
+          />
+          <button type="button" onClick={copy}>
+            {copied ? 'Copied' : 'Copy'}
+          </button>
         </div>
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <p className="hint">Opening the link counts as a view, also when you do it yourself.</p>
-        <p><a href={link}>Open it</a> or <a href="/">share another text</a></p>
+        <p>
+          <a href={link}>Open it</a> or <a href="/">share another text</a>
+        </p>
       </section>
     );
   }
@@ -70,21 +83,39 @@ export function NewPasteForm() {
   return (
     <form className="card" onSubmit={save}>
       <label htmlFor="content">Text</label>
-      <textarea id="content" name="content" rows={12} required spellCheck={false} autoFocus />
+      <textarea id="content" name="content" rows={9} required spellCheck={false} autoFocus />
       <div className="options">
         <div>
           <label htmlFor="ttl_seconds">Expires</label>
           <select id="ttl_seconds" name="ttl_seconds" defaultValue="">
-            {LIFETIMES.map(([seconds, label]) => <option key={label} value={seconds}>{label}</option>)}
+            {LIFETIMES.map(([seconds, label]) => (
+              <option key={label} value={seconds}>
+                {label}
+              </option>
+            ))}
           </select>
         </div>
         <div>
           <label htmlFor="max_views">Views allowed</label>
-          <input id="max_views" name="max_views" type="number" min={1} step={1} placeholder="No limit" inputMode="numeric" />
+          <input
+            id="max_views"
+            name="max_views"
+            type="number"
+            min={1}
+            step={1}
+            placeholder="No limit"
+            inputMode="numeric"
+          />
         </div>
       </div>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button type="submit" disabled={busy}>{busy ? 'Saving' : 'Create link'}</button>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+      <button type="submit" disabled={busy}>
+        {busy ? 'Saving' : 'Create link'}
+      </button>
     </form>
   );
 }
